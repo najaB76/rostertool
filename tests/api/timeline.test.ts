@@ -270,4 +270,46 @@ describe('Admin Staffing Timeline API', () => {
     await db.delete(volunteerStays).where(eq(volunteerStays.volunteerId, testVolId));
     await db.delete(volunteers).where(eq(volunteers.id, testVolId));
   });
+
+  it('GET /api/admin/timeline - returns status Departed for a volunteer with status Departed', async () => {
+    const testVolId = 'tl-vol-departed-now';
+    const today = new Date().toISOString().split('T')[0];
+
+    await db.insert(volunteers).values({
+      id: testVolId,
+      fullName: 'Departed Today Person',
+      preferredName: 'Departed',
+      nationality: 'ES',
+      status: 'Departed',
+      primaryRole: 'Reception',
+      arrivalDate: '2026-10-01',
+      departureDate: today,
+      noEndDate: false,
+      magicLinkToken: 'token-tl-dep-today'
+    });
+
+    await db.insert(volunteerStays).values({
+      id: 'stay-tl-dep-today',
+      volunteerId: testVolId,
+      arrivalDate: '2026-10-01',
+      departureDate: today,
+      noEndDate: false,
+      departureRating: 5
+    });
+
+    const res = await fastify.inject({
+      method: 'GET',
+      url: '/api/admin/timeline',
+      query: { startDate: '2026-10-05', weeks: '8' }
+    });
+    expect(res.statusCode).toBe(200);
+    const body = JSON.parse(res.payload);
+    const found = body.reception.find((r: any) => r.id === testVolId);
+    expect(found).toBeDefined();
+    expect(found.status).toBe('Departed');
+    expect(found.currentStatus).toBe('Departed');
+
+    await db.delete(volunteerStays).where(eq(volunteerStays.volunteerId, testVolId));
+    await db.delete(volunteers).where(eq(volunteers.id, testVolId));
+  });
 });

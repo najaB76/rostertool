@@ -290,6 +290,37 @@ html.dark button:not(.btn-primary):not(.btn-danger):not(.btn-cancel):not(.filter
 .roster-day-header {
   background-color: #e4e4e7;
   color: #18181b;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.roster-day-header.today {
+  background-color: #2563eb !important;
+  color: #ffffff !important;
+  border: 1px solid #1d4ed8 !important;
+  box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.25) !important;
+}
+
+.roster-day-header.today div,
+.roster-day-header.today span {
+  color: #ffffff !important;
+}
+
+.roster-day-header.today div:last-child {
+  color: #dbeafe !important;
+  font-weight: 500;
+}
+
+.today-badge {
+  font-size: 0.65rem;
+  font-weight: 700;
+  padding: 0.1rem 0.35rem;
+  border-radius: 9999px;
+  background-color: #ffffff;
+  color: #1d4ed8 !important;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  display: inline-block;
+  line-height: 1;
 }
 
 html.dark .roster-day-header {
@@ -302,6 +333,27 @@ html.dark .roster-day-header div {
 }
 html.dark .roster-day-header div:last-child {
   color: #94a3b8 !important;
+}
+
+html.dark .roster-day-header.today {
+  background-color: #1d4ed8 !important;
+  color: #ffffff !important;
+  border: 1px solid #3b82f6 !important;
+  box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.4) !important;
+}
+
+html.dark .roster-day-header.today div,
+html.dark .roster-day-header.today span {
+  color: #ffffff !important;
+}
+
+html.dark .roster-day-header.today div:last-child {
+  color: #bfdbfe !important;
+}
+
+html.dark .today-badge {
+  background-color: #3b82f6 !important;
+  color: #ffffff !important;
 }
 
 /* Volunteer Cards */

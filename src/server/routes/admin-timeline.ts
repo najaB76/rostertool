@@ -157,12 +157,7 @@ export default async function adminTimelineRoutes(fastify: FastifyInstance) {
           } else if (v.status === 'Accepted' && stay.arrivalDate && stay.arrivalDate > timelineEnd) {
             effectiveStatus = 'Accepted';
           } else if (v.status === 'Departed') {
-            // For historical stays that occurred in this window, point-in-time they were on staff
-            if (stay.arrivalDate && stay.arrivalDate <= timelineEnd && (!stay.departureDate || stay.departureDate >= timelineStart)) {
-              effectiveStatus = (stay.departureDate && stay.departureDate < todayIso && stay.departureDate <= timelineEnd)
-                ? 'Departed'
-                : 'Active';
-            }
+            effectiveStatus = 'Departed';
           }
 
           const entry = {

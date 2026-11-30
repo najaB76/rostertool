@@ -49,6 +49,61 @@ export const AdminTimelinePage: React.FC = () => {
   // Clickable date header column highlight
   const [highlightedDate, setHighlightedDate] = useState<string | null>(null);
 
+  // Sorting option: 'dates' (turnover/arrival), 'name', 'country'
+  const [sortOption, setSortOption] = useState<'dates' | 'name' | 'country'>('dates');
+
+  const sortVolunteers = (list: any[], sortOpt: 'dates' | 'name' | 'country') => {
+    if (!list) return [];
+    return [...list].sort((a, b) => {
+      if (sortOpt === 'name') {
+        const nameA = (a.preferredName || a.fullName || '').toLowerCase();
+        const nameB = (b.preferredName || b.fullName || '').toLowerCase();
+        return nameA.localeCompare(nameB);
+      }
+      if (sortOpt === 'country') {
+        const countryA = (a.nationality || '').toLowerCase();
+        const countryB = (b.nationality || '').toLowerCase();
+        return countryA.localeCompare(countryB);
+      }
+
+      // Default 'dates' option:
+      // Group by status: In da house (Active) first, Confirmed (Accepted) second, Departed third, Applied fourth
+      const statusOrder: Record<string, number> = { Active: 1, Accepted: 2, Departed: 3, Applied: 4 };
+      const orderA = statusOrder[a.status] || 99;
+      const orderB = statusOrder[b.status] || 99;
+      if (orderA !== orderB) {
+        return orderA - orderB;
+      }
+
+      if (a.status === 'Active') {
+        // In-house volunteers: in order of departure date (earliest turnover first; open-ended last)
+        if (a.noEndDate && !b.noEndDate) return 1;
+        if (!a.noEndDate && b.noEndDate) return -1;
+        const depA = a.departureDate || '9999-12-31';
+        const depB = b.departureDate || '9999-12-31';
+        return depA.localeCompare(depB);
+      }
+
+      if (a.status === 'Accepted') {
+        // Confirmed volunteers: in order of arrival date (earliest arrival first)
+        const arrA = a.arrivalDate || '9999-12-31';
+        const arrB = b.arrivalDate || '9999-12-31';
+        return arrA.localeCompare(arrB);
+      }
+
+      if (a.status === 'Departed') {
+        // Departed volunteers: most recent departure first
+        const depA = a.departureDate || '0000-00-00';
+        const depB = b.departureDate || '0000-00-00';
+        return depB.localeCompare(depA);
+      }
+
+      const arrA = a.arrivalDate || '9999-12-31';
+      const arrB = b.arrivalDate || '9999-12-31';
+      return arrA.localeCompare(arrB);
+    });
+  };
+
   const fetchTimeline = async () => {
     setLoading(true);
     try {
@@ -156,13 +211,16 @@ export const AdminTimelinePage: React.FC = () => {
   const handleConfirmDepart = async (data: { departureRating: number; departureNotes: string; rehireStatus: string }) => {
     if (!departingVol) return;
     try {
-      await fetch(`/api/admin/volunteers/${departingVol.id}/depart`, {
+      const res = await fetch(`/api/admin/volunteers/${departingVol.id}/depart`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(data)
       });
+      if (!res.ok) {
+        throw new Error('Failed to depart volunteer');
+      }
       setDepartingVol(null);
-      fetchTimeline();
+      await fetchTimeline();
     } catch (e) {
       console.error('Failed to depart volunteer:', e);
     }
@@ -531,6 +589,22 @@ export const AdminTimelinePage: React.FC = () => {
               <option value="8">8 weeks</option>
             </select>
           </label>
+
+          <span style={{ borderLeft: '1px solid #cbd5e1', height: '1.25rem', margin: '0 0.25rem' }} />
+
+          <label style={{ fontSize: '0.8rem', color: '#475569', display: 'flex', alignItems: 'center', gap: '0.35rem' }}>
+            Sort:
+            <select
+              value={sortOption}
+              onChange={(e) => setSortOption(e.target.value as any)}
+              className="form-select"
+              style={{ padding: '0.25rem 0.4rem', borderRadius: '4px', border: '1px solid #cbd5e1', fontSize: '0.8rem', width: 'auto' }}
+            >
+              <option value="dates">Dates (Turnover)</option>
+              <option value="name">Name (A-Z)</option>
+              <option value="country">Country</option>
+            </select>
+          </label>
         </div>
       </div>
 
@@ -650,7 +724,7 @@ export const AdminTimelinePage: React.FC = () => {
                   </span>
                 </td>
               </tr>
-              {timelineData?.reception?.map(renderTimelineRow)}
+              {sortVolunteers(timelineData?.reception, sortOption).map(renderTimelineRow)}
               {timelineData?.reception?.length === 0 && (
                 <tr>
                   <td colSpan={7 + days.length} style={{ padding: '1rem', textAlign: 'center', color: '#94a3b8' }}>
@@ -667,7 +741,7 @@ export const AdminTimelinePage: React.FC = () => {
                   </span>
                 </td>
               </tr>
-              {timelineData?.housekeeping?.map(renderTimelineRow)}
+              {sortVolunteers(timelineData?.housekeeping, sortOption).map(renderTimelineRow)}
               {timelineData?.housekeeping?.length === 0 && (
                 <tr>
                   <td colSpan={7 + days.length} style={{ padding: '1rem', textAlign: 'center', color: '#94a3b8' }}>
@@ -782,7 +856,7 @@ export const AdminTimelinePage: React.FC = () => {
                   </span>
                 </td>
               </tr>
-              {timelineData?.applied?.map(renderTimelineRow)}
+              {sortVolunteers(timelineData?.applied, sortOption).map(renderTimelineRow)}
               {timelineData?.applied?.length === 0 && (
                 <tr>
                   <td colSpan={7 + days.length} style={{ padding: '1rem', textAlign: 'center', color: '#94a3b8' }}>
