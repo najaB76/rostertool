@@ -691,6 +691,7 @@ export const AdminTimelinePage: React.FC = () => {
                     <th
                       key={day.date}
                       onClick={() => setHighlightedDate(prev => prev === day.date ? null : day.date)}
+                      className={`timeline-day-header ${isToday ? 'today' : ''} ${isHighlighted ? 'highlighted' : ''} ${isWeekend ? 'weekend' : ''}`}
                       style={{
                         padding: '0.35rem 0.1rem',
                         width: '32px',
@@ -700,15 +701,12 @@ export const AdminTimelinePage: React.FC = () => {
                         fontSize: '0.75rem',
                         fontWeight: 'bold',
                         borderRight: '1px solid #cbd5e1',
-                        cursor: 'pointer',
-                        borderTop: isHighlighted ? '3px solid #2563eb' : 'none',
-                        backgroundColor: isHighlighted ? '#bfdbfe' : isToday ? '#bbf7d0' : isWeekend ? '#e2e8f0' : '#f1f5f9',
-                        color: isHighlighted ? '#1e40af' : isToday ? '#14532d' : isWeekend ? '#334155' : '#0f172a'
+                        cursor: 'pointer'
                       }}
                       title={`Click to highlight: ${day.dayName}, ${day.date}`}
                     >
                       <div>{day.dayOfMonth}</div>
-                      <div style={{ fontSize: '0.65rem', fontWeight: 'normal', color: isHighlighted ? '#1e40af' : '#64748b' }}>{day.dayName.slice(0, 1)}</div>
+                      <div className="day-name">{day.dayName.slice(0, 1)}</div>
                     </th>
                   );
                 })}
