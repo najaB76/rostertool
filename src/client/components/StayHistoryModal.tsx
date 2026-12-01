@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { useDateFormat } from '../context/DateFormatContext';
+import { normalizeRehireStatus } from '../utils/volunteer-utils';
 
 interface StayHistoryModalProps {
   isOpen: boolean;
@@ -123,7 +124,7 @@ export const StayHistoryModal: React.FC<StayHistoryModalProps> = ({
             {stays.map((stay, idx) => {
               const isEditing = editingStayId === stay.id;
               const stars = stay.departureRating ? '★'.repeat(stay.departureRating) + '☆'.repeat(5 - stay.departureRating) : null;
-              const isRehire = stay.rehireStatus;
+              const isRehire = normalizeRehireStatus(stay.rehireStatus) || stay.rehireStatus;
 
               let rehireBg = '#f1f5f9';
               let rehireColor = '#475569';

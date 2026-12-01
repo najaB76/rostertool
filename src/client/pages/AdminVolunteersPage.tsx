@@ -7,6 +7,7 @@ import { StayHistoryModal } from '../components/StayHistoryModal';
 import { ImageLightboxModal } from '../components/ImageLightboxModal';
 import { getBirthdayAlert, calculateAge } from '../utils/date-utils';
 import { useDateFormat } from '../context/DateFormatContext';
+import { normalizeRehireStatus } from '../utils/volunteer-utils';
 
 export const AdminVolunteersPage: React.FC = () => {
   const { formatDate } = useDateFormat();
@@ -192,8 +193,10 @@ export const AdminVolunteersPage: React.FC = () => {
 
       // Rehire eligibility filter
       if (rehireFilter !== 'All') {
-        const rehire = v.latestRehireStatus || v.futureAcceptance;
-        if (rehire !== rehireFilter) return false;
+        const rawRehire = v.latestRehireStatus || v.futureAcceptance;
+        const normalized = normalizeRehireStatus(rawRehire);
+        const target = normalizeRehireStatus(rehireFilter);
+        if (normalized !== target) return false;
       }
 
       // Rating filter
@@ -356,6 +359,7 @@ export const AdminVolunteersPage: React.FC = () => {
           const age = calculateAge(v.dateOfBirth);
           const ratingStars = v.latestRating ? '★'.repeat(v.latestRating) + '☆'.repeat(5 - v.latestRating) : null;
           const rehireStatus = v.latestRehireStatus || v.futureAcceptance;
+          const normalizedRehire = normalizeRehireStatus(rehireStatus);
 
           return (
           <div key={v.id} className="volunteer-card" style={{ padding: '1.25rem', borderRadius: '8px', border: '1px solid #e4e4e7', display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
@@ -393,9 +397,9 @@ export const AdminVolunteersPage: React.FC = () => {
                   )}
 
                   {/* Rehire Box for Departed (Green / Yellow / Red) */}
-                  {v.status === 'Departed' && rehireStatus && (
-                    <span className={`rehire-pill rehire-pill-${rehireStatus === 'Accept' ? 'accept' : rehireStatus === 'Possible' ? 'possible' : 'no'}`}>
-                      {rehireStatus}
+                  {v.status === 'Departed' && normalizedRehire && (
+                    <span className={`rehire-pill rehire-pill-${normalizedRehire === 'Accept' ? 'accept' : normalizedRehire === 'Possible' ? 'possible' : 'no'}`}>
+                      {normalizedRehire}
                     </span>
                   )}
 
